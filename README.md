@@ -87,6 +87,39 @@ bin/careerpilot llm-check                                            # confirms 
 
 Ids are printed as 8 characters; type those. Add `--json` for machine-readable output.
 
+#### Running the CLI as a standalone jar
+
+`bin/careerpilot` is a thin wrapper around the runnable jar, so the agent also runs straight from a terminal with `java -jar` (Java 17+). Build the jar once with `mvn -q package -DskipTests`.
+
+```bash
+# sign in once (the session is remembered in ~/.careerpilot/session)
+java -jar careerpilot-cli/target/careerpilot-cli-2.0.0.jar login --email me@my.yorku.ca
+
+# the task comes from a file ...
+echo "Prepare my application for the Acme backend co-op" > task.txt
+java -jar careerpilot-cli/target/careerpilot-cli-2.0.0.jar --llm openai agent run --input task.txt
+
+# ... from standard input ...
+echo "Rank my saved jobs and shortlist the best fits" | java -jar careerpilot-cli/target/careerpilot-cli-2.0.0.jar agent run -i -
+
+# ... or as plain text
+java -jar careerpilot-cli/target/careerpilot-cli-2.0.0.jar agent run "Prepare my application for the Acme backend co-op"
+```
+
+The agent pauses before any step with side effects and prints the `agent approve <run id>` command to continue.
+
+| Option | Applies to | Meaning |
+|---|---|---|
+| `-i`, `--input FILE` | `agent run` | Read the goal from `FILE`; `-` reads standard input. A goal piped in without `-i` is also read from stdin. |
+| `GOAL` | `agent run` | The goal as text, when no file or stdin is used. |
+| `--job ID` | `agent run` | Focus the run on one job (the 8-character id from `jobs list`). |
+| `--llm PROVIDER`, `-LLMAPI PROVIDER` | every command | AI provider for this run: `gemini`, `openai` / `openai_compatible`, `groq`, `openrouter` or `mock`. Default is `LLM_PROVIDER` from `.env`. |
+| `--model NAME` | every command | AI model for this run. Default is `LLM_MODEL` from `.env`. |
+| `--json` | every command | Machine-readable output. |
+| `-h`, `--help`, `-V` | top level | Usage and version. Run `careerpilot <command> --help` for each command's options. |
+
+Other commands that read a file: `profile resume FILE`, `jobs import-file FILE.csv`, `jobs import-paste` and `email upload FILE.eml`. Terminal screenshots of the CLI for every feature are in the Stage 2 report and in `docs/stage2/screenshots/cli` (regenerate with `python3 tools/capture_cli_screens.py`).
+
 ### 5. Chrome extension (F04)
 
 ```bash
@@ -126,7 +159,7 @@ The GUI render test writes a screenshot of every page to `careerpilot-gui/target
 | Stage | Scope | Status |
 |---|---|---|
 | **Stage 1** | Design: features, UML, patterns, traceability | Complete |
-| Stage 2 | Implementation in Java: core services, JavaFX GUI, CLI, agent, REST server and extension | All 19 features implemented; `docs/stage2/stage2-report.pdf` (rebuild with `python tools/build_stage2_report.py --pdf`), updated UMLet class diagrams in `docs/stage2/uml`; demo video links are listed in the report's Section 7 and `docs/stage2/video-links.json` |
+| Stage 2 | Implementation in Java: core services, JavaFX GUI, CLI, agent, REST server and extension | All 19 features implemented; `docs/stage2/stage2-report.pdf` (rebuild with `python tools/build_stage2_report.py --pdf`), updated UMLet class diagrams in `docs/stage2/uml`; the demo video (GUI and CLI) is linked in the report's Section 7: https://drive.google.com/file/d/1NThfqULr6I2PLUaawXwYJkWKZ8aottcT/view?usp=sharing; every feature in the report has GUI and CLI screenshots |
 | Stage 3 | Testing, deployment, demonstration | Planned (report §16) |
 
 ## Stage 1 deliverables
