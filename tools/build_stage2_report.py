@@ -19,6 +19,45 @@ LINKS_FILE = OUT / "video-links.json"
 DEMO_URL = "https://drive.google.com/file/d/1NThfqULr6I2PLUaawXwYJkWKZ8aottcT/view?usp=sharing"
 
 
+# feature id -> (GUI page, [CLI captures]); images live in docs/stage2/screenshots (CLI ones come from tools/capture_cli_screens.py)
+SHOTS = {
+ "F01": ("profile", ["f01-facts"]), "F02": ("profile", ["f02-resume-import"]), "F03": ("profile", ["f03-goal"]),
+ "F04": ("jobs", []), "F05": ("jobs", ["f05-import"]), "F06": ("jobs", ["f05-import"]),
+ "F07": ("jobs", ["f07-analyze"]), "F08": ("jobs", ["f08-jobs-list", "f08-match"]), "F09": ("agent", ["f16-agent-stdin"]),
+ "F10": ("tracker", ["f10-resume"]), "F11": ("tracker", ["f11-cover-letter"]), "F12": ("tracker", ["f12-package"]),
+ "F13": ("tracker", ["f13-apps-list", "f13-act-submit"]), "F14": ("email", ["f14-email-upload", "f14-email-events"]),
+ "F15": ("dashboard", ["f15-notifications"]), "F16": ("agent", ["f16-agent-file", "f16-agent-approve"]),
+ "F17": ("interview", ["f17-interview-prepare"]), "F18": ("interview", []), "F19": ("insights", ["f19-analytics"]),
+}
+SHOT_NOTE = {"F04": "The extension popup and REST endpoint have no terminal output; the GUI Jobs page shows the imported postings.",
+             "F18": "The mock interview is interactive (`interview mock APP --interactive`), so only the GUI session is shown."}
+
+
+def screenshots(fid):
+    """Markdown with the GUI page and the CLI captures for a feature, skipping files that are missing."""
+    gui, cli = SHOTS[fid]
+    out = []
+    if (OUT / "screenshots" / "gui" / f"{gui}.png").exists():
+        out.append(f"![{fid} in the GUI ({gui} page)](screenshots/gui/{gui}.png)\n\n*GUI: {gui} page.*\n")
+    for c in cli:
+        if (OUT / "screenshots" / "cli" / f"{c}.png").exists():
+            out.append(f"![{fid} in the CLI ({c})](screenshots/cli/{c}.png)\n\n*CLI: terminal output.*\n")
+    if fid in SHOT_NOTE:
+        out.append(SHOT_NOTE[fid] + "\n")
+    return "**Screenshots.**\n\n" + "\n".join(out)
+
+
+def original_requirement(fid):
+    """The Stage 1 row for a feature from docs/requirements/features.md, as one sentence."""
+    for line in (ROOT / "docs" / "requirements" / "features.md").read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if cells and cells[0] == fid and len(cells) >= 7:
+            _, title, typ, tier, uc, sd, pats = cells[:7]
+            return (f"Stage 1 specified \"{title}\" ({typ}, {tier}), realised by use case {uc} and sequence diagram {sd}, "
+                    f"using {pats}. Full text: Stage 1 report, section 4.")
+    return f"See the Stage 1 report, feature {fid}."
+
+
 def video_cell(fid):
     """Link and timestamp for a feature from docs/stage2/video-links.json, or the full demo video URL.
 
@@ -218,9 +257,9 @@ def build_md():
       "Video links are in the demonstration index (Section 7).\n")
     for f in FEATURES:
         fid, name, s1, status, typ, classes, methods, pats, ui, flow = f
-        a(f"## {fid} {name}\n\n| Field | Entry |\n|---|---|\n| Feature ID and name | {fid} - {name} |\n| Stage 1 reference | {s1} |\n| Status or change | {status} |\n"
+        a(f"## {fid} {name}\n\n| Field | Entry |\n|---|---|\n| Feature ID and name | {fid} - {name} |\n| Stage 1 reference | {s1} |\n| Original requirement | {original_requirement(fid)} |\n| Status or change | {status} |\n"
           f"| Type | {typ} |\n| Implemented classes | {', '.join('`'+c+'`' for c in classes.split())} |\n| Key methods | {', '.join('`'+m+'`' for m in methods.split())} |\n"
-          f"| Design patterns | {pats} |\n| Where to use it | {ui} |\n| Video link/timestamp | {video_cell(fid)} |\n\n**How the classes collaborate.** {flow}\n")
+          f"| Design patterns | {pats} |\n| Where to use it | {ui} |\n| Video link/timestamp | {video_cell(fid)} |\n\n**How the classes collaborate.** {flow}\n\n{screenshots(fid)}")
     a("# 3. Implemented design patterns\n\nSeven distinct patterns are implemented. Class diagrams generated from the code (UMLet sources in `docs/stage2/uml/src`) follow the table.\n")
     for name, problem, parts, where, why in PATTERNS:
         a(f"## 3.{PATTERNS.index((name, problem, parts, where, why))+1} {name}\n\n- **Problem addressed.** {problem}\n- **Participants.** {parts}\n- **Source files and methods.** {where}\n- **How it follows the pattern and why it helps.** {why}\n")
