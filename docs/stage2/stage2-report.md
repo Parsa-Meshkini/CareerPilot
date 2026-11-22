@@ -10,7 +10,7 @@ subtitle: "EECS 3311 Fall 2026, Course Project Stage 2"
 | **Course** | EECS 3311 Software Design, Fall 2026 |
 | **Repository** | <https://github.com/Parsa-Meshkini/CareerPilot> |
 | **Team** | Parsa Meshkini |
-| **Generated** | 2026-11-13 by tools/build_stage2_report.py |
+| **Generated** | 2026-11-22 by tools/build_stage2_report.py |
 
 # 1. Project overview and implementation status
 
@@ -37,6 +37,7 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 |---|---|
 | Feature ID and name | F01 - Candidate profile and verified facts |
 | Stage 1 reference | F01 |
+| Original requirement | Stage 1 specified "Candidate Profile & Verified Facts" (Deterministic, Tier 1), realised by use case UC01 and sequence diagram SD01, using Repository (architectural). Full text: Stage 1 report, section 4. |
 | Status or change | Modified |
 | Type | Deterministic |
 | Implemented classes | `CandidateService`, `CandidateProfile`, `ProfileFact`, `FactType`, `FactSource`, `FactValidator` |
@@ -47,12 +48,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** The view calls CandidateService, which validates the fact JSON with FactValidator against its FactType, stores it as an unverified ProfileFact, and only facts the student verifies are returned to the AI context. Stage 1 had one subclass per fact kind; one entity plus an enum with validated JSON replaced them.
 
+**Screenshots.**
+
+![F01 in the GUI (profile page)](screenshots/gui/profile.png)
+
+*GUI: profile page.*
+
+![F01 in the CLI (f01-facts)](screenshots/cli/f01-facts.png)
+
+*CLI: terminal output.*
+
 ## F02 Resume import and AI fact extraction
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F02 - Resume import and AI fact extraction |
 | Stage 1 reference | F02 |
+| Original requirement | Stage 1 specified "Resume Import & AI Fact Extraction" (Hybrid, Tier 1), realised by use case UC02 and sequence diagram SD01, using Facade (LLMClient), Adapter (LLMProvider). Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Hybrid |
 | Implemented classes | `CandidateService`, `ResumeParser`, `LlmClient`, `StorageService`, `TaskQueue`, `UploadedResume` |
@@ -63,12 +75,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** importResume stores the file through StorageService and queues parseResume on TaskQueue. ResumeParser extracts text (PDFBox, POI or plain) and asks LlmClient for facts, which are saved unverified for the student to review.
 
+**Screenshots.**
+
+![F02 in the GUI (profile page)](screenshots/gui/profile.png)
+
+*GUI: profile page.*
+
+![F02 in the CLI (f02-resume-import)](screenshots/cli/f02-resume-import.png)
+
+*CLI: terminal output.*
+
 ## F03 Career goal and strategy configuration
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F03 - Career goal and strategy configuration |
 | Stage 1 reference | F03 |
+| Original requirement | Stage 1 specified "Career Goal & Strategy Configuration" (Deterministic, Tier 1), realised by use case UC03 and sequence diagram SD01, using Strategy. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Deterministic |
 | Implemented classes | `CandidateService`, `CareerGoal`, `GoalType`, `StrategyWeights`, `MatchingService` |
@@ -79,12 +102,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** The goal type chosen by the student selects which MatchScoringStrategy MatchingService uses and seeds the StrategyWeights that F19 later adjusts.
 
+**Screenshots.**
+
+![F03 in the GUI (profile page)](screenshots/gui/profile.png)
+
+*GUI: profile page.*
+
+![F03 in the CLI (f03-goal)](screenshots/cli/f03-goal.png)
+
+*CLI: terminal output.*
+
 ## F04 Browser-extension batch job import
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F04 - Browser-extension batch job import |
 | Stage 1 reference | F04 |
+| Original requirement | Stage 1 specified "Browser-Extension Batch Job Import" (Deterministic, Tier 1), realised by use case UC04 and sequence diagram SD02, using Adapter, Observer (JobsImportedEvent). Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Deterministic |
 | Implemented classes | `ApiController`, `TokenAuthInterceptor`, `JobImportService`, `JobSourceRegistry`, `YorkBrowserImportAdapter`, `ImportBatch`, `TaskQueue` |
@@ -95,12 +129,21 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** The content script reads the postings on the page, the service worker posts them to ApiController with the student's token, JobImportService creates an ImportBatch and processes it in the background through the York adapter, then publishes JobsImported which triggers F09.
 
+**Screenshots.**
+
+![F04 in the GUI (jobs page)](screenshots/gui/jobs.png)
+
+*GUI: jobs page.*
+
+The extension popup and REST endpoint have no terminal output; the GUI Jobs page shows the imported postings.
+
 ## F05 Manual job import (paste or file)
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F05 - Manual job import (paste or file) |
 | Stage 1 reference | F05 |
+| Original requirement | Stage 1 specified "Manual Job Import (paste / file)" (Hybrid, Tier 1), realised by use case UC05 and sequence diagram SD03, using Adapter, Facade. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Hybrid |
 | Implemented classes | `JobImportService`, `ManualJobImportAdapter`, `MockJobSourceAdapter`, `LlmClient` |
@@ -111,12 +154,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** Pasted text goes to LlmClient (job.structure_paste prompt) to extract title, company and description; CSV or JSON files are read by the adapters directly. Both end in JobImportService.importRecord.
 
+**Screenshots.**
+
+![F05 in the GUI (jobs page)](screenshots/gui/jobs.png)
+
+*GUI: jobs page.*
+
+![F05 in the CLI (f05-import)](screenshots/cli/f05-import.png)
+
+*CLI: terminal output.*
+
 ## F06 Job normalization and duplicate detection
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F06 - Job normalization and duplicate detection |
 | Stage 1 reference | F06 |
+| Original requirement | Stage 1 specified "Job Normalization & Duplicate Detection" (Deterministic, Tier 1), realised by use case UC06 and sequence diagram SD02, SD03, using Repository (architectural). Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Deterministic |
 | Implemented classes | `JobNormalizer`, `DuplicateDetector`, `JobPosting`, `JobPostingRepository`, `ImportBatch` |
@@ -127,12 +181,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** importRecord calls JobNormalizer.normalize (clean text, deadline, work model, fingerprint) then DuplicateDetector.findDuplicate; a duplicate is merged and counted in the batch instead of saved again.
 
+**Screenshots.**
+
+![F06 in the GUI (jobs page)](screenshots/gui/jobs.png)
+
+*GUI: jobs page.*
+
+![F06 in the CLI (f05-import)](screenshots/cli/f05-import.png)
+
+*CLI: terminal output.*
+
 ## F07 AI job description analysis
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F07 - AI job description analysis |
 | Stage 1 reference | F07 |
+| Original requirement | Stage 1 specified "AI Job Description Analysis" (AI, Tier 1), realised by use case UC07 and sequence diagram SD04, using Facade, Adapter. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | AI |
 | Implemented classes | `JobAnalysisService`, `JobAnalysis`, `LlmClient`, `LlmProvider`, `PromptRegistry`, `ResponseValidator`, `UsageTracker` |
@@ -143,12 +208,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** analyzeJob sends the posting through LlmClient, which loads the versioned prompt, checks the token budget, calls the provider, validates the JSON against the schema, retries transient and schema failures with backoff, and records usage. If the model is down a keyword analysis is used and the result is marked as such.
 
+**Screenshots.**
+
+![F07 in the GUI (jobs page)](screenshots/gui/jobs.png)
+
+*GUI: jobs page.*
+
+![F07 in the CLI (f07-analyze)](screenshots/cli/f07-analyze.png)
+
+*CLI: terminal output.*
+
 ## F08 Candidate-job matching and skill-gap analysis
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F08 - Candidate-job matching and skill-gap analysis |
 | Stage 1 reference | F08 |
+| Original requirement | Stage 1 specified "Candidate-Job Matching & Skill-Gap Analysis" (Hybrid, Tier 1), realised by use case UC07 and sequence diagram SD04, using Strategy. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Hybrid |
 | Implemented classes | `MatchingService`, `ContextBuilder`, `MatchScoringStrategy`, `CoopInternshipStrategy`, `EntryLevelStrategy`, `CareerSwitchStrategy`, `JobMatch` |
@@ -159,12 +235,27 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** ContextBuilder gathers verified facts and the goal; MatchingService picks the strategy for the goal type and scores deterministically (quick or deep with the analysis); the AI only writes the explanation and transferable-skill hints, never the score.
 
+**Screenshots.**
+
+![F08 in the GUI (jobs page)](screenshots/gui/jobs.png)
+
+*GUI: jobs page.*
+
+![F08 in the CLI (f08-jobs-list)](screenshots/cli/f08-jobs-list.png)
+
+*CLI: terminal output.*
+
+![F08 in the CLI (f08-match)](screenshots/cli/f08-match.png)
+
+*CLI: terminal output.*
+
 ## F09 Agent batch triage and shortlist
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F09 - Agent batch triage and shortlist |
 | Stage 1 reference | F09 |
+| Original requirement | Stage 1 specified "Agent Batch Triage & Shortlist" (AI (agent), Tier 2), realised by use case UC08 and sequence diagram SD05, using Command, Observer, Strategy. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | AI (agent) |
 | Implemented classes | `TriageTrigger`, `AgentController`, `Planner`, `PlaybookLibrary`, `Reasoner`, `ToolManager`, `AgentCommand`, `QuickScoreJobsCommand`, `SelectForDeepAnalysisCommand`, `DeepMatchJobsCommand`, `RankJobsCommand`, `MemoryManager`, `AgentRun` |
@@ -175,12 +266,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** TriageTrigger listens for JobsImported and starts a run through AgentController. The plan (hand-written playbook, or the LLM's plan when valid) is executed one AgentCommand at a time by ToolManager; after each step Reasoner decides to continue, replan or stop, and every action is recorded in AgentActionRecord.
 
+**Screenshots.**
+
+![F09 in the GUI (agent page)](screenshots/gui/agent.png)
+
+*GUI: agent page.*
+
+![F09 in the CLI (f16-agent-stdin)](screenshots/cli/f16-agent-stdin.png)
+
+*CLI: terminal output.*
+
 ## F10 Tailored resume with fabrication guard
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F10 - Tailored resume with fabrication guard |
 | Stage 1 reference | F10 |
+| Original requirement | Stage 1 specified "Tailored Resume Generation with Fabrication Guard" (AI/Hybrid, Tier 1), realised by use case UC09 and sequence diagram SD06, using Template Method, Facade. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Hybrid |
 | Implemented classes | `DocumentGenerator`, `ResumeGenerator`, `FabricationGuard`, `DocumentRenderer`, `DocumentService`, `GeneratedDocument` |
@@ -191,12 +293,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** DocumentService calls the generator's final generate(): build context, ask the LLM, run FabricationGuard.check on every claim against verified facts, remove violating claims, then render. Subclasses only supply the prompt variables, claim extraction and block layout.
 
+**Screenshots.**
+
+![F10 in the GUI (tracker page)](screenshots/gui/tracker.png)
+
+*GUI: tracker page.*
+
+![F10 in the CLI (f10-resume)](screenshots/cli/f10-resume.png)
+
+*CLI: terminal output.*
+
 ## F11 Tailored cover letter
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F11 - Tailored cover letter |
 | Stage 1 reference | F11 |
+| Original requirement | Stage 1 specified "Tailored Cover Letter Generation" (AI/Hybrid, Tier 2), realised by use case UC09 and sequence diagram SD06, using Template Method, Facade. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Hybrid |
 | Implemented classes | `DocumentGenerator`, `CoverLetterGenerator`, `FabricationGuard`, `DocumentRenderer` |
@@ -207,12 +320,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** Same template as F10 with a different prompt, claim extractor and layout.
 
+**Screenshots.**
+
+![F11 in the GUI (tracker page)](screenshots/gui/tracker.png)
+
+*GUI: tracker page.*
+
+![F11 in the CLI (f11-cover-letter)](screenshots/cli/f11-cover-letter.png)
+
+*CLI: terminal output.*
+
 ## F12 Application package builder and ZIP export
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F12 - Application package builder and ZIP export |
 | Stage 1 reference | F12 |
+| Original requirement | Stage 1 specified "Application Package Builder & ZIP Export" (Deterministic, Tier 1), realised by use case UC10 and sequence diagram SD06, using Template Method (uses), Command (BuildPackageCommand). Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Deterministic |
 | Implemented classes | `PackageAssembler`, `ApplicationPackage`, `BuildPackageCommand`, `DocumentService`, `StorageService` |
@@ -223,12 +347,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** PackageAssembler generates any missing documents, adds the job description and a checklist, zips them through StorageService and records an ApplicationPackage; the agent reaches it through BuildPackageCommand.
 
+**Screenshots.**
+
+![F12 in the GUI (tracker page)](screenshots/gui/tracker.png)
+
+*GUI: tracker page.*
+
+![F12 in the CLI (f12-package)](screenshots/cli/f12-package.png)
+
+*CLI: terminal output.*
+
 ## F13 Application lifecycle tracking and undo
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F13 - Application lifecycle tracking and undo |
 | Stage 1 reference | F13 |
+| Original requirement | Stage 1 specified "Application Lifecycle Tracking & Undo" (Deterministic, Tier 1), realised by use case UC11 and sequence diagram SD07, using State, Observer. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Deterministic |
 | Implemented classes | `ApplicationService`, `Application`, `ApplicationState`, `SavedState`, `PreparedState`, `AppliedState`, `InterviewState`, `OfferState`, `RejectedState`, `StatusChange` |
@@ -239,12 +374,27 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** transition asks the current ApplicationState object whether the action is legal and for the next state, saves a StatusChange (which makes undo possible), and publishes ApplicationStatusChanged.
 
+**Screenshots.**
+
+![F13 in the GUI (tracker page)](screenshots/gui/tracker.png)
+
+*GUI: tracker page.*
+
+![F13 in the CLI (f13-apps-list)](screenshots/cli/f13-apps-list.png)
+
+*CLI: terminal output.*
+
+![F13 in the CLI (f13-act-submit)](screenshots/cli/f13-act-submit.png)
+
+*CLI: terminal output.*
+
 ## F14 Email monitoring and application event detection
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F14 - Email monitoring and application event detection |
 | Stage 1 reference | F14 |
+| Original requirement | Stage 1 specified "Email Monitoring & Application Event Detection" (Hybrid, Tier 1 (EML/mock) / Tier 2 (Gmail OAuth)), realised by use case UC12, UC13, UC14 and sequence diagram SD08, SD09, using Adapter, Strategy. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented (Gmail verified only against a local test double) |
 | Type | Hybrid |
 | Implemented classes | `EmailSyncService`, `EmailProviderRegistry`, `GmailAdapter`, `GmailConnector`, `CredentialVault`, `EmlFileAdapter`, `MockEmailAdapter`, `EmailNormalizer`, `EmailEventDetector`, `HybridClassifier`, `RuleBasedClassifier`, `LlmEmailClassifier`, `ApplicationMatcher`, `DetectedEmailEvent` |
@@ -255,12 +405,27 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** A provider adapter returns RawEmails; EmailNormalizer cleans them; EmailEventDetector runs the HybridClassifier (rules first, LLM when rules are unsure); ApplicationMatcher links the email to an application; a confident match is published as an event and the rest wait for the student to confirm.
 
+**Screenshots.**
+
+![F14 in the GUI (email page)](screenshots/gui/email.png)
+
+*GUI: email page.*
+
+![F14 in the CLI (f14-email-upload)](screenshots/cli/f14-email-upload.png)
+
+*CLI: terminal output.*
+
+![F14 in the CLI (f14-email-events)](screenshots/cli/f14-email-events.png)
+
+*CLI: terminal output.*
+
 ## F15 Event-driven updates, reminders and notifications
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F15 - Event-driven updates, reminders and notifications |
 | Stage 1 reference | F15 |
+| Original requirement | Stage 1 specified "Event-Driven Updates Reminders & Notifications" (Deterministic, Tier 2), realised by use case UC13, UC15 and sequence diagram SD09, using Observer, State, Command (undo). Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Deterministic |
 | Implemented classes | `DomainEventBus`, `EventListener`, `ApplicationStatusUpdater`, `InterviewScheduler`, `MemoryRecorder`, `NotificationService`, `ReminderService`, `Notification` |
@@ -271,12 +436,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** Detected email events are published on DomainEventBus; ApplicationStatusUpdater moves the application, InterviewScheduler records the interview, MemoryRecorder saves what happened for the agent, and NotificationService stores a de-duplicated notification. ReminderService raises deadline notifications.
 
+**Screenshots.**
+
+![F15 in the GUI (dashboard page)](screenshots/gui/dashboard.png)
+
+*GUI: dashboard page.*
+
+![F15 in the CLI (f15-notifications)](screenshots/cli/f15-notifications.png)
+
+*CLI: terminal output.*
+
 ## F16 Goal-driven agent workspace
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F16 - Goal-driven agent workspace |
 | Stage 1 reference | F16 |
+| Original requirement | Stage 1 specified "Goal-Driven Agent Workspace" (AI (agent), Tier 1), realised by use case UC16 and sequence diagram SD10, using Command, Facade. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | AI (agent) |
 | Implemented classes | `AgentController`, `Planner`, `PlaybookLibrary`, `Reasoner`, `ToolManager`, `ApprovalPolicy`, `AgentCommand`, `UpdateApplicationStatusCommand`, `MemoryManager`, `ContextBuilder`, `AgentRun`, `AgentActionRecord` |
@@ -287,12 +463,27 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** A goal in plain words becomes a typed run; steps with side effects stop at ApprovalPolicy until the student approves, rejects (the agent replans and remembers the preference) or undoes; MemoryManager recalls preferences into later plans.
 
+**Screenshots.**
+
+![F16 in the GUI (agent page)](screenshots/gui/agent.png)
+
+*GUI: agent page.*
+
+![F16 in the CLI (f16-agent-file)](screenshots/cli/f16-agent-file.png)
+
+*CLI: terminal output.*
+
+![F16 in the CLI (f16-agent-approve)](screenshots/cli/f16-agent-approve.png)
+
+*CLI: terminal output.*
+
 ## F17 Interview preparation plan
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F17 - Interview preparation plan |
 | Stage 1 reference | F17 |
+| Original requirement | Stage 1 specified "Interview Preparation Plan" (AI, Tier 2), realised by use case UC17 and sequence diagram SD11, using Facade, Observer (auto-trigger from InterviewScheduler). Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | AI |
 | Implemented classes | `InterviewPrepService`, `InterviewPrepPlan`, `InterviewPrepTrigger`, `ContextBuilder`, `FabricationGuard`, `LlmClient`, `PrepareInterviewCommand` |
@@ -303,12 +494,23 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** InterviewPrepTrigger reacts to an interview status change; InterviewPrepService builds the context, asks the LLM for questions and STAR stories, and FabricationGuard rejects stories that use facts the student has not verified; a deterministic plan is used when the model fails.
 
+**Screenshots.**
+
+![F17 in the GUI (interview page)](screenshots/gui/interview.png)
+
+*GUI: interview page.*
+
+![F17 in the CLI (f17-interview-prepare)](screenshots/cli/f17-interview-prepare.png)
+
+*CLI: terminal output.*
+
 ## F18 AI mock interview and feedback
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F18 - AI mock interview and feedback |
 | Stage 1 reference | F18 |
+| Original requirement | Stage 1 specified "AI Mock Interview & Feedback" (AI, Tier 3), realised by use case UC18 and sequence diagram SD11, using Facade. Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | AI |
 | Implemented classes | `MockInterviewService`, `MockInterviewSession`, `LlmClient`, `MemoryManager` |
@@ -319,12 +521,21 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 
 **How the classes collaborate.** startSession asks for a first question; each submitAnswer is scored against a rubric by the LLM and the next question depends on the weak areas so far; finishSession writes a summary and stores feedback in agent memory. Sessions can be resumed.
 
+**Screenshots.**
+
+![F18 in the GUI (interview page)](screenshots/gui/interview.png)
+
+*GUI: interview page.*
+
+The mock interview is interactive (`interview mock APP --interactive`), so only the GUI session is shown.
+
 ## F19 Outcome analytics and adaptive strategy
 
 | Field | Entry |
 |---|---|
 | Feature ID and name | F19 - Outcome analytics and adaptive strategy |
 | Stage 1 reference | F19 |
+| Original requirement | Stage 1 specified "Outcome Analytics & Adaptive Strategy" (Hybrid, Tier 2), realised by use case UC19 and sequence diagram SD12, using Strategy, Observer (MemoryRecorder feeds data). Full text: Stage 1 report, section 4. |
 | Status or change | Implemented |
 | Type | Hybrid |
 | Implemented classes | `AnalyticsService`, `OutcomeAnalyzer`, `StrategyAdvisor`, `StrategyAdjustment`, `StrategyWeights`, `MemoryManager` |
@@ -334,6 +545,16 @@ Every Stage 1 feature (F01-F19) is accounted for; there are no new features beyo
 | Video link/timestamp | [https://drive.google.com/file/d/1NThfqULr6I2PLUaawXwYJkWKZ8aottcT/view?usp=sharing](https://drive.google.com/file/d/1NThfqULr6I2PLUaawXwYJkWKZ8aottcT/view?usp=sharing) |
 
 **How the classes collaborate.** OutcomeAnalyzer computes response and interview rates by score band, source and role; StrategyAdvisor proposes bounded weight changes only with enough evidence; the LLM writes the explanation; nothing changes until the student accepts, and accepted changes can be reverted.
+
+**Screenshots.**
+
+![F19 in the GUI (insights page)](screenshots/gui/insights.png)
+
+*GUI: insights page.*
+
+![F19 in the CLI (f19-analytics)](screenshots/cli/f19-analytics.png)
+
+*CLI: terminal output.*
 
 # 3. Implemented design patterns
 
