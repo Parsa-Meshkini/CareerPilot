@@ -61,16 +61,34 @@ public final class AgentCommands {
         }
     }
 
-    @Command(name = "run", description = "Run a goal, e.g. careerpilot agent run \"Prepare my application for the Acme backend co-op\".")
+    @Command(name = "run", description = "Run a goal given as text, from a file (--input task.txt), or from standard input (--input - or a pipe), "
+            + "e.g. careerpilot agent run \"Prepare my application for the Acme backend co-op\".")
     static class Run implements Callable<Integer> {
-        @Parameters(index = "0") String goal;
+        @Parameters(index = "0", arity = "0..1", description = "the goal as text") String goal;
+        @Option(names = {"-i", "--input"}, description = "read the goal from this file, or from standard input when the value is -") String input;
         @Option(names = "--job", description = "focus job id") String job;
 
-        @Override public Integer call() {
+        @Override public Integer call() throws java.io.IOException {
             User u = CliRuntime.currentUser();
             UUID jobId = job == null ? null : JobCommands.jobId(u, job);
-            print(agent().runGoal(u, goal, null, jobId, null), u);
+            print(agent().runGoal(u, resolveGoal(), null, jobId, null), u);
             return 0;
+        }
+
+        private String resolveGoal() throws java.io.IOException {
+            String text;
+            if (input != null && !input.equals("-")) {
+                java.nio.file.Path file = java.nio.file.Path.of(input);
+                if (!java.nio.file.Files.isRegularFile(file)) throw new IllegalArgumentException("input file not found: " + input);
+                text = java.nio.file.Files.readString(file);
+            } else if ("-".equals(input) || (goal == null && System.in.available() > 0)) {
+                text = new String(System.in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            } else {
+                text = goal;
+            }
+            if (text == null || text.isBlank())
+                throw new IllegalArgumentException("give the goal as text, with --input FILE, or on standard input");
+            return text.strip();
         }
     }
 

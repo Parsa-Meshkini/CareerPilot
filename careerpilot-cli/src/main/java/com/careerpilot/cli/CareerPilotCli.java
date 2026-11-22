@@ -13,15 +13,27 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 
 /** Entry point of the command-line interface. Every command runs the same core services as the GUI. */
-@Command(name = "careerpilot", mixinStandardHelpOptions = true, version = "CareerPilot 2.0.0",
+@Command(name = "careerpilot", version = "CareerPilot 2.0.0",
         description = "Adaptive AI career and application management agent. CareerPilot prepares and tracks; you always submit.",
         subcommands = {AuthCommands.Register.class, AuthCommands.Login.class, AuthCommands.Logout.class, AuthCommands.Whoami.class,
                 AuthCommands.ChangePassword.class, ProfileCommands.Profile.class, JobCommands.Jobs.class, AppCommands.Apps.class,
                 AppCommands.Docs.class, AgentCommands.Agent.class, EmailCommands.Email.class, InterviewCommands.Interview.class,
                 InsightCommands.Notifications.class, InsightCommands.Analytics.class, CareerPilotCli.LlmCheck.class})
 public class CareerPilotCli implements Callable<Integer> {
+    @Option(names = {"-h", "--help"}, usageHelp = true, scope = CommandLine.ScopeType.INHERIT, description = "show this help message and exit")
+    boolean help;
+
+    @Option(names = {"-V", "--version"}, versionHelp = true, description = "print version information and exit")
+    boolean version;
+
     @Option(names = "--json", scope = CommandLine.ScopeType.INHERIT, description = "print machine readable JSON where supported")
     void setJson(boolean on) { Out.json = on; }
+
+    @Option(names = {"--llm", "-LLMAPI"}, scope = CommandLine.ScopeType.INHERIT, description = "AI provider for this run: gemini, openai_compatible or mock (default: LLM_PROVIDER in .env)")
+    void setLlm(String provider) { System.setProperty("careerpilot.llm.provider", provider); }
+
+    @Option(names = "--model", scope = CommandLine.ScopeType.INHERIT, description = "AI model name for this run (default: LLM_MODEL in .env)")
+    void setModel(String model) { System.setProperty("careerpilot.llm.model", model); }
 
     @Override public Integer call() {
         new CommandLine(this).usage(Out.out);

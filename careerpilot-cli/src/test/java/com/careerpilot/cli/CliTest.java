@@ -96,6 +96,28 @@ class CliTest {
     }
 
     @Test
+    void helpWorksOnSubcommands() {
+        assertEquals(0, run("agent", "run", "--help"));
+        assertTrue(out().contains("--input"), out());
+    }
+
+    @Test
+    void agentGoalCanComeFromAFileAndBadInputIsRejected(@TempDir Path tmp) throws Exception {
+        signUp();
+        assertEquals(2, run("agent", "run", "--input", tmp.resolve("missing.txt").toString()));
+        assertTrue(stderr.toString().contains("input file not found"));
+        Path empty = tmp.resolve("empty.txt");
+        java.nio.file.Files.writeString(empty, "  \n");
+        assertEquals(2, run("agent", "run", "-i", empty.toString()));
+        assertTrue(stderr.toString().contains("give the goal"));
+        mock.script("agent.plan", Map.of("steps", List.of(Map.of("tool", "list_jobs", "args", Map.of(), "intent", "look at the jobs"))));
+        Path task = tmp.resolve("task.txt");
+        java.nio.file.Files.writeString(task, "Show me my saved jobs\n");
+        assertEquals(0, run("agent", "run", "--input", task.toString()));
+        assertTrue(out().contains("Run "), out());
+    }
+
+    @Test
     void importScoreTrackAndUndo(@TempDir Path tmp) throws Exception {
         signUp();
         profile();
