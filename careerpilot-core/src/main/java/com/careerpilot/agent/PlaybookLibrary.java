@@ -32,6 +32,12 @@ public class PlaybookLibrary {
                 plan.add(step("match_job", "check fit and skill gaps", "job_id", AgentCommand.FOCUS_JOB, "deep", true));
                 plan.add(step("build_package", "generate tailored documents and the ZIP", "job_id", AgentCommand.FOCUS_JOB));
             }
+            case "FIT_ANALYSIS" -> {  // score and skill gaps only: nothing is generated, so no approval is needed
+                plan.addAll(find);
+                plan.add(step("retrieve_context", "load verified profile and preferences"));
+                plan.add(step("analyze_job", "understand what the posting asks for", "job_id", AgentCommand.FOCUS_JOB));
+                plan.add(step("match_job", "check fit and skill gaps", "job_id", AgentCommand.FOCUS_JOB, "deep", true));
+            }
             case "PREPARE_INTERVIEW" -> {
                 plan.addAll(find);
                 plan.add(step("retrieve_context", "load verified profile and preferences"));

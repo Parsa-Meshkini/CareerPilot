@@ -21,7 +21,7 @@ import java.util.UUID;
 public class AgentRun implements TokenBudget {
     public static final String PLANNING = "PLANNING", RUNNING = "RUNNING", AWAITING_APPROVAL = "AWAITING_APPROVAL",
             AWAITING_INPUT = "AWAITING_INPUT", COMPLETED = "COMPLETED", FAILED = "FAILED", ABORTED = "ABORTED";
-    public static final List<String> GOAL_TYPES = List.of("TRIAGE_BATCH", "PREPARE_APPLICATION", "PREPARE_INTERVIEW", "FREE_FORM");
+    public static final List<String> GOAL_TYPES = List.of("TRIAGE_BATCH", "PREPARE_APPLICATION", "PREPARE_INTERVIEW", "FIT_ANALYSIS", "FREE_FORM");
 
     @Id
     @GeneratedValue

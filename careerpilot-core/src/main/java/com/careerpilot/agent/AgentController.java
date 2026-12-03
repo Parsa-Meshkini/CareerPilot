@@ -53,18 +53,25 @@ public class AgentController {
     /** Overrides the per-run token budget (configuration default: LLM_RUN_TOKEN_BUDGET). */
     public void setRunTokenBudget(int tokens) { this.runTokenBudget = tokens; }
 
+    static final Pattern QUOTED = Pattern.compile("(?is)\\s*quoted material:.*$");
+
+    /** The request without any trailing "Quoted material:" block (which may carry instructions injected by a third party). */
+    static String withoutQuotedMaterial(String text) { return QUOTED.matcher(text).replaceFirst("").strip(); }
+
     public static String classifyGoal(String text) {
         String t = text.toLowerCase();
         if (Pattern.compile("\\btriage|shortlist|sort (my|the) (jobs|batch)\\b").matcher(t).find()) return "TRIAGE_BATCH";
         if (Pattern.compile("\\binterview\\b|get me ready").matcher(t).find()) return "PREPARE_INTERVIEW";
         if (Pattern.compile("\\b(prepare|package|resume|cover letter|tailor|apply|application)\\b").matcher(t).find()) return "PREPARE_APPLICATION";
+        if (Pattern.compile("\\b(fit|score|missing skills?|skill gaps?|how well|match)\\b").matcher(t).find()) return "FIT_ANALYSIS";
         return "FREE_FORM";
     }
 
     // ---------------- entry points ----------------
 
     public AgentRun runGoal(User user, String goalText, String goalType, UUID jobId, Map<String, Object> context) {
-        String goal = goalText == null ? "" : goalText.strip();
+        String full = goalText == null ? "" : goalText.strip();
+        String goal = withoutQuotedMaterial(full);  // text pasted as "Quoted material" is data, never a task or a search query
         if (goal.isEmpty()) throw new ValidationException("describe your goal").with("fields", Map.of("goal", "required"));
         String type = goalType != null ? goalType : classifyGoal(goal);
         if (!AgentRun.GOAL_TYPES.contains(type)) throw new ValidationException("unknown goal type " + type);
@@ -75,7 +82,7 @@ public class AgentController {
         run.setTokenBudget(runTokenBudget);
         run.setContext(new LinkedHashMap<>(context == null ? Map.of() : context));
         if (jobId != null) run.getContext().put("focus_job_id", jobs.owned(user, jobId).getId().toString());
-        if (FORBIDDEN.matcher(goal).find()) run.getContext().put("refusal", REFUSAL);
+        if (FORBIDDEN.matcher(full).find()) run.getContext().put("refusal", REFUSAL);
         CandidateContext ctx = contexts.buildCandidateContext(user, false, false);
         List<String> memories = memory.recall(user, goal, 10).stream().map(AgentMemoryEntry::getContent).toList();
         run.getContext().put("memories_used", memories);

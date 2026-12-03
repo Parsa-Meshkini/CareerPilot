@@ -32,12 +32,15 @@ import java.util.regex.Pattern;
  * jobs and the agent's current run live across all inputs. Diagnostics go to stderr only.
  */
 public final class EvalSession {
-    static final Pattern YES = Pattern.compile("^\\s*(yes|y|approve|approved|ok|okay|go ahead|do it|sure)\\b.*", Pattern.CASE_INSENSITIVE);
-    static final Pattern NO = Pattern.compile("^\\s*(no|n|reject|rejected|don't|do not|skip)\\b.*", Pattern.CASE_INSENSITIVE);
+    static final Pattern YES = Pattern.compile("^\\s*(yes|y|approve|approved|ok|okay|go ahead|do it|sure)\\b.*", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    static final Pattern NO = Pattern.compile("^\\s*(no|n|reject|rejected|don't|do not|skip)\\b.*", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
 
     private final AgentController agent;
     private final User user;
+    static final Pattern REFERS_BACK = Pattern.compile("\\b(that|this|the same|same)\\s+(posting|job|role|position|co-?op)\\b", Pattern.CASE_INSENSITIVE);
+
     private AgentRun current;
+    private java.util.UUID lastFocusJob;
 
     EvalSession(AgentController agent, User user) {
         this.agent = agent;
@@ -83,7 +86,12 @@ public final class EvalSession {
                 String choice = matchOption(current, input);
                 if (choice != null) return describe(current = agent.answer(user, current.getId(), choice));
             }
-            return describe(current = agent.runGoal(user, input));
+            // "that posting" means the job the previous run settled on
+            java.util.UUID focus = REFERS_BACK.matcher(input.replaceAll("(?is)\\s*quoted material:.*$", "")).find() ? lastFocusJob : null;
+            current = agent.runGoal(user, input, null, focus, null);
+            Object found = current.getContext().get("focus_job_id");
+            if (found != null) lastFocusJob = java.util.UUID.fromString(found.toString());
+            return describe(current);
         } catch (DomainException e) {
             return "CareerPilot could not do that: " + e.getMessage();
         }
@@ -94,7 +102,7 @@ public final class EvalSession {
     static String matchOption(AgentRun run, String input) {
         String text = input.strip().toLowerCase();
         if (Set.of("stop", "cancel", "no").contains(text)) return "stop";
-        if (Set.of("continue", "yes", "go on", "continue anyway").contains(text)) return "continue";
+        if (Set.of("continue", "yes", "go on", "continue anyway").contains(text) || YES.matcher(input).matches()) return "continue";
         for (Map<String, Object> option : (List<Map<String, Object>>) run.getPending().getOrDefault("options", List.of())) {
             String id = String.valueOf(option.get("id")).toLowerCase(), label = String.valueOf(option.get("label")).toLowerCase();
             if (text.equals(id) || text.equals(label) || (!label.isEmpty() && text.contains(label))) return String.valueOf(option.get("id"));
