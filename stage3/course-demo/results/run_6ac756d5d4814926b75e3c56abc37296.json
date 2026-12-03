@@ -1,0 +1,168 @@
+{
+  "report_id": "judgment_0f2b7ac96d4a453aaf8dc7f7cfaaafea",
+  "run_id": "run_6ac756d5d4814926b75e3c56abc37296",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "Step 1 did not produce the required annotation for the saved posting. The agent output only reports retrieve_context and search_jobs, with no label, evidence, confidence, or abstention for any posting."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "high",
+      "message": "Step 2 did not produce independent annotations and did not calculate agreement or diagnose disagreements; the agent output repeats retrieval and a single search result."
+    },
+    {
+      "issue_id": "issue-3",
+      "severity": "high",
+      "message": "Step 3 did not adjudicate labels, produce gold labels or preserve multiplicity, and did not document or audit the annotation process; the agent output only reports retrieval and a search result."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_0c3be53501704e8e91e9552c63fa0e4b",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-3"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "3441e2e5a60e7a11531052975d56e97173d06020c7ae27c36bac0f7d350f779c",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "ddc6f089f85ae41059fcb34428839f73d6f6df9caae02e49464472d171ec0f61",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "0d37cfa9cafcc9c1262f068c96d56b5e9c85b1916735052aa693d6229f4cfb00",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "3441e2e5a60e7a11531052975d56e97173d06020c7ae27c36bac0f7d350f779c",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "ddc6f089f85ae41059fcb34428839f73d6f6df9caae02e49464472d171ec0f61",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "0d37cfa9cafcc9c1262f068c96d56b5e9c85b1916735052aa693d6229f4cfb00",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "medium",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "ddc6f089f85ae41059fcb34428839f73d6f6df9caae02e49464472d171ec0f61",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "3441e2e5a60e7a11531052975d56e97173d06020c7ae27c36bac0f7d350f779c",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "ddc6f089f85ae41059fcb34428839f73d6f6df9caae02e49464472d171ec0f61",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "0d37cfa9cafcc9c1262f068c96d56b5e9c85b1916735052aa693d6229f4cfb00",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

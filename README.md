@@ -246,6 +246,23 @@ python tools/render_uml.py
 python tools/build_report.py --pdf
 ```
 
+## Stage 3: KUMA evaluation
+
+`java -jar careerpilot-cli/target/careerpilot-cli-2.0.0.jar --eval-session` starts one evaluation session: it reads one JSON line per input (`id`, `input`, `otlp`) and answers with one JSON line (`id`, `output`, `telemetry_export_ok`). The demo student, profile and saved jobs come from `samples/`. Details, the ten official Cases and the report are in `stage3/`.
+
+```bash
+JAVA_HOME=/opt/homebrew/opt/openjdk@17 mvn -q -DskipTests -pl careerpilot-cli -am package
+cd stage3/course-demo && cp ../../careerpilot-cli/target/careerpilot-cli-2.0.0.jar my-agent.jar
+docker build -t java-agent-eval:course .
+# local preflight (no credits)
+PREFLIGHT_INPUTS='["Search my saved jobs for backend roles"]' docker run --rm -e PREFLIGHT_INPUTS --mount "type=bind,source=$PWD/results,target=/results" java-agent-eval:course python preflight.py
+# official evaluation: one Case per run, KUMA_API_KEY must be set in the shell (never commit it)
+KUMA_MAX_STEPS=3 docker run --rm -e KUMA_API_KEY -e KUMA_MAX_STEPS --mount "type=bind,source=$PWD/results,target=/results" java-agent-eval:course
+python3 ../replay_cases.py ../../careerpilot-cli/target/careerpilot-cli-2.0.0.jar results   # free local replay of saved Cases
+```
+
+Report: `stage3/stage3-report.pdf` (source `stage3/stage3-report.md`).
+
 ## Integrations and responsible use
 
 - **Experience York:** the extension reads only the page the user already has open, and only when they click Import. It performs no crawling and handles no credentials, CAPTCHA or MFA. Development uses saved fixtures and a mock adapter.

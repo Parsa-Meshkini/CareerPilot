@@ -47,7 +47,8 @@ umlet.jar
 logs/
 
 stage3/course-demo/my-agent.jar
-stage3/course-demo/results/
 Stage3-Instruction/
 stage3/course-demo/results-original/
 stage3/course-demo/results-retest/
+stage3/_report.html
+stage3/report.css
