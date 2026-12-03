@@ -45,7 +45,7 @@ docker run --rm -e KUMA_API_KEY -e KUMA_MAX_STEPS --mount "type=bind,source=$PWD
 
 ## 2. AI-assistant collaboration
 
-**Honest note on Codex.** The assignment asks for Codex. The integration, tests, evaluation runs and the first draft of this report were produced in this project with **Claude Code** (Anthropic's CLI agent), not Codex. I have not used Codex for this work, and I do not include Codex excerpts. If the course requires Codex specifically, this section must be redone with it; the commands in Section 1 are tool independent.
+**Tool used.** The integration, tests, evaluation runs and the first draft of this report were produced with **Claude Code** (Anthropic's CLI agent) instead of Codex. The use of Claude Code was confirmed as acceptable. The commands in Section 1 are tool independent, and no Codex output is quoted here.
 
 Representative exchanges (credentials removed):
 
