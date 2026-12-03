@@ -45,3 +45,7 @@ umlet.jar
 
 # --- build / test logs ---
 logs/
+
+stage3/course-demo/my-agent.jar
+stage3/course-demo/results/
+Stage3-Instruction/
