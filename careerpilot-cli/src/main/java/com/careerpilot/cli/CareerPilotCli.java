@@ -83,6 +83,7 @@ public class CareerPilotCli implements Callable<Integer> {
     }
 
     public static void main(String[] args) {
+        if (args.length == 1 && args[0].equals("--eval-session")) System.exit(EvalSession.run());  // KUMA Stage 3 entry point
         int code = commandLine().execute(args);
         CliRuntime.shutdown();
         System.exit(code);
