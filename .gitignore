@@ -49,3 +49,5 @@ logs/
 stage3/course-demo/my-agent.jar
 stage3/course-demo/results/
 Stage3-Instruction/
+stage3/course-demo/results-original/
+stage3/course-demo/results-retest/

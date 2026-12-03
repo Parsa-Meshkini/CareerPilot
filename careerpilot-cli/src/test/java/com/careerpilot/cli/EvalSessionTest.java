@@ -95,4 +95,13 @@ class EvalSessionTest {
         assertTrue(pkg.contains("approval"), pkg);
         assertTrue(pkg.contains("never submits"), pkg);
     }
+
+    @Test
+    void followUpAboutThePostingKeepsTheSameJob() {
+        EvalSession fresh = EvalSession.start(Path.of("../samples"));
+        fresh.respond("I want to apply to the Backend Developer Co-op at Acme Corp. Please prepare an application package for me.");
+        fresh.respond("Yes, go ahead and generate the package.");
+        String followUp = fresh.respond("Please include a cover letter tailored to the posting and my profile.");
+        assertFalse(followUp.contains("no saved postings match"), followUp);
+    }
 }

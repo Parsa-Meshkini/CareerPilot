@@ -37,7 +37,7 @@ public final class EvalSession {
 
     private final AgentController agent;
     private final User user;
-    static final Pattern REFERS_BACK = Pattern.compile("\\b(that|this|the same|same)\\s+(posting|job|role|position|co-?op)\\b", Pattern.CASE_INSENSITIVE);
+    static final Pattern REFERS_BACK = Pattern.compile("\\b(that|this|the same|same|the)\\s+(posting|job|role|position|co-?op)\\b", Pattern.CASE_INSENSITIVE);
 
     private AgentRun current;
     private java.util.UUID lastFocusJob;
