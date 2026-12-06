@@ -263,6 +263,8 @@ python3 ../replay_cases.py ../../careerpilot-cli/target/careerpilot-cli-2.0.0.ja
 
 Report: `stage3/stage3-report.pdf` (source `stage3/stage3-report.md`).
 
+Demo video: https://drive.google.com/file/d/1rHx8lordNkZUi2PtWB4l5CWz73JdZd0h/view?usp=sharing
+
 ## Integrations and responsible use
 
 - **Experience York:** the extension reads only the page the user already has open, and only when they click Import. It performs no crawling and handles no credentials, CAPTCHA or MFA. Development uses saved fixtures and a mock adapter.

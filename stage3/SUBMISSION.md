@@ -10,6 +10,7 @@
 > Repository: https://github.com/Parsa-Meshkini/CareerPilot (branch main)
 > Report: https://github.com/Parsa-Meshkini/CareerPilot/blob/main/stage3/stage3-report.pdf
 > Evidence for the ten official KUMA Cases: https://github.com/Parsa-Meshkini/CareerPilot/tree/main/stage3/course-demo/results
+> Demo video: https://drive.google.com/file/d/1rHx8lordNkZUi2PtWB4l5CWz73JdZd0h/view?usp=sharing
 > Evaluation entry point: careerpilot-cli/src/main/java/com/careerpilot/cli/EvalSession.java (`java -jar my-agent.jar --eval-session`)
 > AI assistant used: Claude Code (confirmed acceptable instead of Codex).
 
@@ -22,6 +23,7 @@
 | Docker and evaluation files | `stage3/course-demo/` (Dockerfile, runner scripts, `assets/jobs.csv`) |
 | Automated tests | `careerpilot-cli/src/test/.../EvalSessionTest.java`, `careerpilot-core/src/test/.../GoalClassificationTest.java`, plus the Stage 2 suites (`mvn test`: 149 tests, all pass) |
 | README instructions for build, preflight and evaluation | `README.md`, section "Stage 3: KUMA evaluation" |
+| Demo video | https://drive.google.com/file/d/1rHx8lordNkZUi2PtWB4l5CWz73JdZd0h/view?usp=sharing |
 | Stage 3 report | `stage3/stage3-report.pdf` (source `stage3/stage3-report.md`) |
 | Evidence for ten official Cases | `stage3/course-demo/results/` (10 `run_<id>-case.json`, 10 `run_<id>.json`, `.kuma/`) |
 | Evidence checked before publishing | scanned for keys and tokens, none found; the KUMA key is not in the repository |

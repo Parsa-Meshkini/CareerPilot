@@ -2,6 +2,8 @@
 
 EECS 3311, Stage 3. Agent under test: **CareerPilot** (Java, Spring Boot 3.3.5, Java 17), the Stage 2 application, evaluated through the KUMA entry point `java -jar my-agent.jar --eval-session`.
 
+**Demo video:** https://drive.google.com/file/d/1rHx8lordNkZUi2PtWB4l5CWz73JdZd0h/view?usp=sharing
+
 ## 1. Project and local setup
 
 **Evaluated agent and commits.** The ten official Cases were run against the agent built from commit `1f4d5c3` (entry point `9a1e581`, KUMA package `1f4d5c3`). The fixes in Section 5 are commits `380d0b3` and `61be7b1`.
